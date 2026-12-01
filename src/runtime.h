@@ -30,6 +30,7 @@ typedef struct {
 	zend_long user_refs; /* paints: references taken by tvg_paint_ref() that tvg_paint_unref() may give back */
 	Tvg_Paint picture;  /* animations: their picture, one reference held */
 	zval keep;          /* canvases: the target string; savers: the animation being saved; else UNDEF */
+	void *target;       /* canvases: the target tvg_swcanvas_alloc_target() allocated; else NULL */
 	zend_object std;
 } tvg_handle_obj;
 

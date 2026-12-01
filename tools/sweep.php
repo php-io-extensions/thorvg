@@ -3,10 +3,15 @@
 /*
  * Crash sweep: calls every tvg_* function with argument sets built from its signature,
  * each call in its own child process. A PHP exception or a ThorVG error result is a
- * pass; a signal (segfault, SIGFPE, abort) or a hang is a failure. Run after any change
- * to argument checks:  php -d memory_limit=256M tools/sweep.php
+ * pass; a signal (segfault, SIGFPE, abort) or a hang is a failure. Run all of it after a
+ * change to a shared check (src/runtime.c, or another check many functions go
+ * through):  php -d memory_limit=256M tools/sweep.php
+ * After any other change, each function changed or added, all five variants:
+ *   php -d memory_limit=256M tools/sweep.php --one <name>:<0..4>
+ * (a single call exits 0 after a PHP exception; a signal, nonzero exit or hang is a failure).
  *
  * A string|int memory argument only ever gets strings: an address is trusted by design.
+ * tvg_shape_append_segments is called with its two addresses 0, for the same reason.
  * Children run in a scratch directory: the file-writing functions get junk names.
  */
 
@@ -47,6 +52,9 @@ function sweep_value(ReflectionParameter $p, int $v): mixed
 {
     $type = $p->getType();
     $name = $type instanceof ReflectionNamedType ? $type->getName() : 'string';
+    if ($name === 'int' && $p->getDeclaringFunction()->getName() === 'tvg_shape_append_segments' && in_array($p->getName(), ['kinds', 'numbers'], true)) {
+        return 0;  // a raw address: trusted by design
+    }
     return match ($name) {
         'int' => [0, -1, 1 << 20, PHP_INT_MAX, 7][$v],
         'float' => [0.0, -1.0, 1e9, INF, NAN][$v],

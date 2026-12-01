@@ -12,6 +12,16 @@ function tvg_swcanvas_create(int $op): ?Tvg_Canvas {}
 function tvg_swcanvas_set_target(Tvg_Canvas $canvas, string|int $buffer, int $stride, int $w, int $h, int $cs): int {}
 
 /**
+ * Binding addition: a target the extension allocates for a software canvas, zeroed: $h rows of $stride
+ * 32-bit pixels, $w of them drawn, in colorspace $cs, one of the four 32-bit ones; ThorVG draws into it
+ * as into memory given to tvg_swcanvas_set_target(). tvg_swcanvas_get_target_address() answers its
+ * address, valid until the target is replaced or the canvas is freed or destroyed. Not charged to
+ * memory_limit. A failed allocation answers TVG_RESULT_FAILED_ALLOCATION; ThorVG's refusal frees the new
+ * memory. Either way, as with a ValueError, the canvas keeps its target.
+ */
+function tvg_swcanvas_alloc_target(Tvg_Canvas $canvas, int $stride, int $w, int $h, int $cs): int {}
+
+/**
  * Binding addition: the alpha byte of every pixel of a software canvas's buffer, described as
  * tvg_swcanvas_set_target() takes it: $h rows of $w bytes, top row first. $cs is one of the four
  * 32-bit colorspaces (alpha is the high byte of each pixel word in all of them). Call it after
@@ -21,8 +31,8 @@ function tvg_swcanvas_get_alpha(string|int $buffer, int $stride, int $w, int $h,
 
 /**
  * Binding addition: the address of the string a software canvas draws into, as kept by
- * tvg_swcanvas_set_target(); 0 when its target was given as an address, or none is set.
- * Valid until the target is replaced or the canvas is freed.
+ * tvg_swcanvas_set_target(), or of the target tvg_swcanvas_alloc_target() made; 0 when its target
+ * was given as an address, or none is set. Valid until the target is replaced or the canvas is freed.
  */
 function tvg_swcanvas_get_target_address(Tvg_Canvas $canvas): int {}
 

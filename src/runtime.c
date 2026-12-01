@@ -37,6 +37,7 @@ static zend_object *tvg_handle_create(zend_class_entry *ce)
 	h->picture = NULL;
 	h->user_refs = 0;
 	ZVAL_UNDEF(&h->keep);
+	h->target = NULL;
 	zend_object_std_init(&h->std, ce);
 	object_properties_init(&h->std, ce);
 	h->std.handlers = &tvg_handle_handlers;
@@ -67,6 +68,8 @@ static void tvg_handle_free(zend_object *o)
 				tvg_canvas_sync((Tvg_Canvas) h->ptr);
 				tvg_canvas_destroy((Tvg_Canvas) h->ptr);
 			}
+			free(h->target);
+			h->target = NULL;
 			break;
 		case TVG_K_PAINT:
 			if (h->ptr != NULL) {

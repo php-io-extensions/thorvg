@@ -25,6 +25,15 @@ static Tvg_Canvas tvg_canvas_arg(zval *zv, uint32_t arg_num)
 	return (Tvg_Canvas) tvg_handle_arg(zv, TVG_K_CANVAS, arg_num);
 }
 
+/* Lets go of the target a canvas keeps: the string it was given, or the memory the extension allocated. */
+static void tvg_canvas_let_go(tvg_handle_obj *handle)
+{
+	zval_ptr_dtor(&handle->keep);
+	ZVAL_UNDEF(&handle->keep);
+	free(handle->target);
+	handle->target = NULL;
+}
+
 ZEND_FUNCTION(tvg_engine_init)
 {
 	zend_long threads;
@@ -98,17 +107,74 @@ ZEND_FUNCTION(tvg_swcanvas_set_target)
 	if (result == TVG_RESULT_SUCCESS) {
 		/* The canvas draws into this memory from now on: keep the string as long as the canvas. */
 		handle = tvg_handle_from(Z_OBJ_P(canvas_zv));
-		zval_ptr_dtor(&handle->keep);
+		tvg_canvas_let_go(handle);
 		if (buffer != NULL) {
 			ZVAL_STR_COPY(&handle->keep, buffer);
-		} else {
-			ZVAL_UNDEF(&handle->keep);
 		}
 	}
 	RETURN_LONG((zend_long) result);
 }
 
-/* Binding addition: the alpha byte (bits 24..31 of each word) of a 32-bit canvas buffer, rows packed. */
+/*
+ * Binding addition: a zeroed target the extension allocates, outside memory_limit, freed with the canvas or when
+ * the target is replaced. Everything is checked before anything is allocated; the earlier target is let go only
+ * once ThorVG takes the new one.
+ */
+ZEND_FUNCTION(tvg_swcanvas_alloc_target)
+{
+	zval *canvas_zv;
+	zend_long stride, w, h, cs;
+	Tvg_Canvas canvas;
+	Tvg_Result result;
+	tvg_handle_obj *handle;
+	size_t words;
+	void *target;
+
+	ZEND_PARSE_PARAMETERS_START(5, 5)
+		Z_PARAM_OBJECT_OF_CLASS(canvas_zv, tvg_handle_ce[TVG_K_CANVAS])
+		Z_PARAM_LONG(stride)
+		Z_PARAM_LONG(w)
+		Z_PARAM_LONG(h)
+		Z_PARAM_LONG(cs)
+	ZEND_PARSE_PARAMETERS_END();
+
+	if (!tvg_range(w, 1, INT32_MAX, "between 1 and 2147483647", 3) || !tvg_range(h, 1, INT32_MAX, "between 1 and 2147483647", 4)) {
+		RETURN_THROWS();
+	}
+	if (stride < w || stride > UINT32_MAX) {
+		zend_argument_value_error(2, "must be from the width (" ZEND_LONG_FMT ") to 4294967295", w);
+		RETURN_THROWS();
+	}
+	if (cs != TVG_COLORSPACE_ABGR8888 && cs != TVG_COLORSPACE_ARGB8888 && cs != TVG_COLORSPACE_ABGR8888S && cs != TVG_COLORSPACE_ARGB8888S) {
+		zend_argument_value_error(5, "must be one of the 32-bit colorspaces TVG_COLORSPACE_ABGR8888, _ARGB8888, _ABGR8888S and _ARGB8888S");
+		RETURN_THROWS();
+	}
+	if ((size_t) stride > SIZE_MAX / 4 / (size_t) h) {
+		zend_argument_value_error(2, "must not make a target larger than memory can address");
+		RETURN_THROWS();
+	}
+	canvas = tvg_canvas_arg(canvas_zv, 1);
+	if (canvas == NULL) {
+		RETURN_THROWS();
+	}
+
+	words = (size_t) stride * (size_t) h;
+	target = calloc(words, sizeof(uint32_t));
+	if (target == NULL) {
+		RETURN_LONG((zend_long) TVG_RESULT_FAILED_ALLOCATION);
+	}
+	result = tvg_swcanvas_set_target(canvas, (uint32_t *) target, (uint32_t) stride, (uint32_t) w, (uint32_t) h, (Tvg_Colorspace) cs);
+	if (result != TVG_RESULT_SUCCESS) {
+		free(target);
+		RETURN_LONG((zend_long) result);
+	}
+	handle = tvg_handle_from(Z_OBJ_P(canvas_zv));
+	tvg_canvas_let_go(handle);
+	handle->target = target;
+	RETURN_LONG((zend_long) result);
+}
+
+/* Binding addition: the address of the target a software canvas draws into, when the extension keeps it. */
 ZEND_FUNCTION(tvg_swcanvas_get_target_address)
 {
 	zval *canvas_zv;
@@ -122,6 +188,9 @@ ZEND_FUNCTION(tvg_swcanvas_get_target_address)
 		RETURN_THROWS();
 	}
 	handle = tvg_handle_from(Z_OBJ_P(canvas_zv));
+	if (handle->target != NULL) {
+		RETURN_LONG((zend_long) (uintptr_t) handle->target);
+	}
 	if (Z_TYPE(handle->keep) != IS_STRING) {
 		RETURN_LONG(0);
 	}
@@ -313,8 +382,7 @@ ZEND_FUNCTION(tvg_canvas_destroy)
 	result = tvg_canvas_destroy(canvas);
 	handle = tvg_handle_from(Z_OBJ_P(canvas_zv));
 	tvg_handle_release(Z_OBJ_P(canvas_zv));
-	zval_ptr_dtor(&handle->keep);
-	ZVAL_UNDEF(&handle->keep);
+	tvg_canvas_let_go(handle);
 	RETURN_LONG((zend_long) result);
 }
 

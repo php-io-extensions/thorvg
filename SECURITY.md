@@ -42,7 +42,10 @@ ThorVG trusts its caller with types, memory and lifetimes. ext-thorvg stands bet
 - **Memory.** A canvas draws into its target string in place (an interned string is refused: it
   would be shared by every use of the literal). Strings ThorVG reads without copying stay alive
   until the request ends. `string|int` memory arguments also take an address, which the caller
-  vouches for, as do the GL and WebGPU handles and `tvg_paint_set_data`.
+  vouches for, as do the GL and WebGPU handles, `tvg_paint_set_data` and the two addresses
+  `tvg_shape_append_segments` reads. A target `tvg_swcanvas_alloc_target` allocates is the
+  extension's own memory, outside `memory_limit`, freed with the canvas, on `tvg_canvas_destroy`
+  or when the target is replaced.
 - **Inputs ThorVG would trust.** Enum values outside their enum, channels outside 0..255, buffers
   shorter than their size, counts longer than their lists, negative or NaN dash lengths, a mask
   or clip on the paint itself, NaN or infinite path coordinates (ThorVG's stroker never finishes on

@@ -21,6 +21,19 @@ function tvg_shape_append_circle(Tvg_Paint $paint, float $cx, float $cy, float $
 /** $cmds: TVG_PATH_COMMAND_* ints; $pts: Tvg_Point. A count above its list's length is refused. */
 function tvg_shape_append_path(Tvg_Paint $paint, array $cmds, int $cmdCnt, array $pts, int $ptsCnt): int {}
 
+/**
+ * Binding addition: appends segments held in memory, leaving what tvg_shape_move_to, _line_to,
+ * _cubic_to and _close called one a segment, in order, would have left. $kinds is the address of
+ * $segments bytes, one a segment, the SVG letters M L C Z; $numbers the address of their $count
+ * 64-bit floats in machine order (two for M and L, six for C, none for Z), each narrowed to
+ * ThorVG's 32-bit float. The addresses are trusted. A quadratic (Q, which ThorVG's path has no
+ * command for) answers TVG_RESULT_NOT_SUPPORTED; any other kind, a $count the kinds do not take
+ * exactly, a number not finite as a float, or a path grown past 2^32 - 1 commands or points
+ * throws a ValueError. The first segment refused decides which; either leaves the shape as it
+ * was. No segments is no change.
+ */
+function tvg_shape_append_segments(Tvg_Paint $paint, int $kinds, int $segments, int $numbers, int $count): int {}
+
 /** $cmds: by reference, TVG_PATH_COMMAND_* ints; $pts: by reference, Tvg_Point. */
 function tvg_shape_get_path(Tvg_Paint $paint, ?array &$cmds, ?int &$cmdsCnt, ?array &$pts, ?int &$ptsCnt): int {}
 

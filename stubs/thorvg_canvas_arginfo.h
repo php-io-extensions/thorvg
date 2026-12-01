@@ -1,5 +1,5 @@
 /* This is a generated file, edit the .stub.php file instead.
- * Stub hash: 86366d0f9c4ec8defe8e20021c9f0e2b9d01485f */
+ * Stub hash: 2aa770945f3c87338a4fa58b34039fb685db67c9 */
 
 ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_tvg_engine_init, 0, 1, IS_LONG, 0)
 	ZEND_ARG_TYPE_INFO(0, threads, IS_LONG, 0)
@@ -15,6 +15,14 @@ ZEND_END_ARG_INFO()
 ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_tvg_swcanvas_set_target, 0, 6, IS_LONG, 0)
 	ZEND_ARG_OBJ_INFO(0, canvas, Tvg_Canvas, 0)
 	ZEND_ARG_TYPE_MASK(0, buffer, MAY_BE_STRING|MAY_BE_LONG, NULL)
+	ZEND_ARG_TYPE_INFO(0, stride, IS_LONG, 0)
+	ZEND_ARG_TYPE_INFO(0, w, IS_LONG, 0)
+	ZEND_ARG_TYPE_INFO(0, h, IS_LONG, 0)
+	ZEND_ARG_TYPE_INFO(0, cs, IS_LONG, 0)
+ZEND_END_ARG_INFO()
+
+ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_tvg_swcanvas_alloc_target, 0, 5, IS_LONG, 0)
+	ZEND_ARG_OBJ_INFO(0, canvas, Tvg_Canvas, 0)
 	ZEND_ARG_TYPE_INFO(0, stride, IS_LONG, 0)
 	ZEND_ARG_TYPE_INFO(0, w, IS_LONG, 0)
 	ZEND_ARG_TYPE_INFO(0, h, IS_LONG, 0)
@@ -113,6 +121,7 @@ ZEND_FUNCTION(tvg_engine_init);
 ZEND_FUNCTION(tvg_engine_term);
 ZEND_FUNCTION(tvg_swcanvas_create);
 ZEND_FUNCTION(tvg_swcanvas_set_target);
+ZEND_FUNCTION(tvg_swcanvas_alloc_target);
 ZEND_FUNCTION(tvg_swcanvas_get_alpha);
 ZEND_FUNCTION(tvg_swcanvas_get_target_address);
 ZEND_FUNCTION(tvg_glcanvas_create);
@@ -136,6 +145,7 @@ static const zend_function_entry ext_functions[] = {
 	ZEND_FE(tvg_engine_term, arginfo_tvg_engine_term)
 	ZEND_FE(tvg_swcanvas_create, arginfo_tvg_swcanvas_create)
 	ZEND_FE(tvg_swcanvas_set_target, arginfo_tvg_swcanvas_set_target)
+	ZEND_FE(tvg_swcanvas_alloc_target, arginfo_tvg_swcanvas_alloc_target)
 	ZEND_FE(tvg_swcanvas_get_alpha, arginfo_tvg_swcanvas_get_alpha)
 	ZEND_FE(tvg_swcanvas_get_target_address, arginfo_tvg_swcanvas_get_target_address)
 	ZEND_FE(tvg_glcanvas_create, arginfo_tvg_glcanvas_create)

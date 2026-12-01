@@ -1,5 +1,5 @@
 /* This is a generated file, edit the .stub.php file instead.
- * Stub hash: bb2e6b176912d1631fd640fdbcb9699f14de7ce3 */
+ * Stub hash: a2d19da6f95a6b877fb10b01f7bcf7eeec00a70d */
 
 ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_tvg_shape_new, 0, 0, Tvg_Paint, 1)
 ZEND_END_ARG_INFO()
@@ -54,6 +54,14 @@ ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_tvg_shape_append_path, 0, 5, IS_
 	ZEND_ARG_TYPE_INFO(0, cmdCnt, IS_LONG, 0)
 	ZEND_ARG_TYPE_INFO(0, pts, IS_ARRAY, 0)
 	ZEND_ARG_TYPE_INFO(0, ptsCnt, IS_LONG, 0)
+ZEND_END_ARG_INFO()
+
+ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_tvg_shape_append_segments, 0, 5, IS_LONG, 0)
+	ZEND_ARG_OBJ_INFO(0, paint, Tvg_Paint, 0)
+	ZEND_ARG_TYPE_INFO(0, kinds, IS_LONG, 0)
+	ZEND_ARG_TYPE_INFO(0, segments, IS_LONG, 0)
+	ZEND_ARG_TYPE_INFO(0, numbers, IS_LONG, 0)
+	ZEND_ARG_TYPE_INFO(0, count, IS_LONG, 0)
 ZEND_END_ARG_INFO()
 
 ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_tvg_shape_get_path, 0, 5, IS_LONG, 0)
@@ -185,6 +193,7 @@ ZEND_FUNCTION(tvg_shape_close);
 ZEND_FUNCTION(tvg_shape_append_rect);
 ZEND_FUNCTION(tvg_shape_append_circle);
 ZEND_FUNCTION(tvg_shape_append_path);
+ZEND_FUNCTION(tvg_shape_append_segments);
 ZEND_FUNCTION(tvg_shape_get_path);
 ZEND_FUNCTION(tvg_shape_get_stroke_outline);
 ZEND_FUNCTION(tvg_shape_set_stroke_width);
@@ -220,6 +229,7 @@ static const zend_function_entry ext_functions[] = {
 	ZEND_FE(tvg_shape_append_rect, arginfo_tvg_shape_append_rect)
 	ZEND_FE(tvg_shape_append_circle, arginfo_tvg_shape_append_circle)
 	ZEND_FE(tvg_shape_append_path, arginfo_tvg_shape_append_path)
+	ZEND_FE(tvg_shape_append_segments, arginfo_tvg_shape_append_segments)
 	ZEND_FE(tvg_shape_get_path, arginfo_tvg_shape_get_path)
 	ZEND_FE(tvg_shape_get_stroke_outline, arginfo_tvg_shape_get_stroke_outline)
 	ZEND_FE(tvg_shape_set_stroke_width, arginfo_tvg_shape_set_stroke_width)

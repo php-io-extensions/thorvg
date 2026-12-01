@@ -110,7 +110,16 @@ ThorVG modules => cpu engine, svg, png, jpg, webp, ttf, otf, media, gif saver
 
 ## API
 
-All 190 functions of ThorVG's C API, under their C names, plus two binding additions: `tvg_swcanvas_get_alpha()` returns the alpha byte of every pixel of a 32-bit canvas buffer in one call (a shape drawn in opaque white on a cleared buffer leaves its coverage there), and `tvg_swcanvas_get_target_address()` returns the address of the string a canvas draws into, so other code can draw into the same memory. A third, `tvg_shape_get_stroke_outline()`, returns the outline of a shape's stroke from ThorVG's own CPU stroker, in the shape's own coordinates and in the same form as `tvg_shape_get_path()` (width, cap, join and miter limit applied; dash and trim not). ThorVG's API keeps a stroke as settings only, so this one calls ThorVG internals (`cpu_engine/tvgSwStroke.cpp`) and a ThorVG update may change it. The full rules are in the [design spec](docs/superpowers/specs/2026-11-13-thorvg-design.md).
+All 190 functions of ThorVG's C API, under their C names, plus these binding additions:
+
+- `tvg_swcanvas_get_alpha()` returns the alpha byte of every pixel of a 32-bit canvas buffer in one call (a shape drawn in opaque white on a cleared buffer leaves its coverage there).
+- `tvg_swcanvas_get_target_address()` returns the address of the target a canvas draws into, so other code can draw into the same memory.
+- `tvg_shape_get_stroke_outline()` returns the outline of a shape's stroke from ThorVG's own CPU stroker, in the shape's own coordinates and in the same form as `tvg_shape_get_path()` (width, cap, join and miter limit applied; dash and trim not). ThorVG's API keeps a stroke as settings only, so this one calls ThorVG internals (`cpu_engine/tvgSwStroke.cpp`) and a ThorVG update may change it.
+- `tvg_shape_append_segments()` appends a path held in memory in one call: the segment letters M, L, C and Z at one address and their 64-bit numbers at another, leaving what the plain `tvg_shape_move_to()`, `_line_to()`, `_cubic_to()` and `_close()` calls, one a segment, would have left. ThorVG's path has no quadratic, so Q answers `TVG_RESULT_NOT_SUPPORTED` with the shape unchanged; the addresses are trusted.
+- `tvg_swcanvas_alloc_target()` gives a software canvas a target the extension allocates, zeroed and outside `memory_limit`, freed with the canvas or when the target is replaced; `tvg_swcanvas_get_target_address()` answers its address.
+- `tvg_picture_load_alpha()`, the counterpart of `tvg_swcanvas_get_alpha()`, loads w × h alpha bytes into a picture as black pixels of that alpha, for an alpha mask.
+
+The full rules are in the [design spec](docs/superpowers/specs/2026-11-13-thorvg-design.md).
 
 ### What is compiled in
 
